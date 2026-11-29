@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { champions, titleCounts } from "@/lib/champions";
 import { championStats } from "@/lib/championStats";
 
@@ -46,6 +46,17 @@ export function DriverCompareTab() {
   const [fl,setFl]=useState<Record<string,number>>({});
   const pa=profiles.find(p=>p.name===a)??null; const pb=profiles.find(p=>p.name===b)??null;
   const swap=()=>{setA(b);setB(a)};
+  useEffect(()=>{ let cancelled=false; async function load(){ try{
+    const base="https://api.jolpi.ca/ergast/f1";
+    const dr=await fetch(base+"/drivers/?limit=1000").then(r=>r.json());
+    const list=dr?.MRData?.DriverTable?.Drivers??[];
+    for(const name of [a,b]){const d=list.find((x:any)=>((x.givenName+" "+x.familyName).normalize("NFC"))===name.normalize("NFC"));if(!d)continue;
+      const data=await fetch(base+"/drivers/"+d.driverId+"/results/?limit=1000").then(r=>r.json());
+      const races=data?.MRData?.RaceTable?.Races??[];const count=races.flatMap((race:any)=>race.Results??[]).filter((r:any)=>r.fastestLap?.rank==="1").length;
+      if(!cancelled)setFl(old=>({...old,[name]:count}));
+    }
+  }catch{} } load(); return ()=>{cancelled=true}; },[a,b]);
+
   const rows=[{label:"Títulos mundiais",key:"titles"},{label:"Vitórias na carreira",key:"wins"},{label:"Pódios",key:"podiums"},{label:"Pole positions",key:"poles"},{label:"Voltas mais rápidas",key:"fastestLaps"},{label:"GPs disputados",key:"starts"},{label:"Taxa de vitórias",key:"winRate"}] as const;
   const values=(p:Profile,key:string)=>key==="fastestLaps"?(fl[p.name]??0):(p as any)[key]??0;
   return <section className="mx-auto max-w-6xl px-4 py-12 text-white" id="comparativo-pilotos">
