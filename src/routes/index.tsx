@@ -6,7 +6,6 @@ import { ChampionStats } from "@/components/ChampionStats";
 import { championStats } from "@/lib/championStats";
 import { BrazilBadge } from "@/components/BrazilBadge";
 import { teamLogos, bestTeam, teamColorVar } from "@/lib/teamLogos";
-import { DriverCompareTab } from "@/components/DriverCompareTab";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -135,7 +134,6 @@ function Index() {
           {list.length === 0 && <li className="py-8 text-center text-muted-foreground">Nenhum resultado.</li>}
         </ul>
       </section>
-      <DriverCompareTab />
       <ChampionStats />
       <BrazilBadge />
     </main>
